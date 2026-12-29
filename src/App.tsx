@@ -408,7 +408,7 @@ export default function App() {
             <a href="#connect" className="hover:text-[#f5eee5] transition-colors">
               Connect
             </a>
-            <span className="text-[#4a5871]" aria-hidden="true">
+            <span className="hidden sm:inline text-[#4a5871]" aria-hidden="true">
               ·
             </span>
             <span className="tabular-nums">© 2026 VESEL Parfums</span>

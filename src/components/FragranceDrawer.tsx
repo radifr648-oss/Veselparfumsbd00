@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { FRAGRANCES, WHATSAPP_URL, type Fragrance } from '../data/fragrances';
 import { FragranceArtwork } from './FragranceArtwork';
@@ -10,6 +10,42 @@ interface FragranceDrawerProps {
 }
 
 export function FragranceDrawer({ fragrance, onClose, onSelect }: FragranceDrawerProps) {
+  const panelRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isOpen = fragrance !== null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const returnFocusTo = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => returnFocusTo?.focus();
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !panelRef.current.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !panelRef.current.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', trapFocus);
+    return () => window.removeEventListener('keydown', trapFocus);
+  }, [isOpen]);
+
   useEffect(() => {
     if (!fragrance) return;
 
@@ -62,12 +98,13 @@ export function FragranceDrawer({ fragrance, onClose, onSelect }: FragranceDrawe
         aria-hidden="true"
       />
 
-      <aside className="drawer-panel relative z-10 flex h-full w-full max-w-lg flex-col bg-[#0c1322] border-l border-[#e8b77a]/20 overflow-y-auto">
+      <aside ref={panelRef} className="drawer-panel relative z-10 flex h-full w-full max-w-lg flex-col bg-[#0c1322] border-l border-[#e8b77a]/20 overflow-y-auto">
         <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-white/10 bg-[#0c1322]/95 px-6 py-4 backdrop-blur-sm">
           <span className="text-xs tracking-[0.18em] text-[#d39b60] tabular-nums whitespace-nowrap shrink-0">
             {fragrance.index} · {fragrance.voyageLabel}
           </span>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="flex h-10 w-10 items-center justify-center rounded-md text-[#b5c0d2] hover:bg-white/5 hover:text-[#f5eee5] transition-colors cursor-pointer"
