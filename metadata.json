@@ -1,0 +1,6 @@
+{
+  "name": "VESEL Parfums",
+  "description": "Discover VESEL Parfums — Every Scent, a Voyage. Explore Azure Blue Sea, Marielle, and Ember Tide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
